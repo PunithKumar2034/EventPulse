@@ -185,6 +185,7 @@ router.post('/:id/register', verifyUser, async (req, res) => {
 
     res.status(201).json({ ...registration, qr_code: qrDataUrl });
   } catch (error) {
+    console.error("REGISTER ERROR:", error);
     res.status(500).json({ error: error.message });
   }
 });

@@ -80,65 +80,78 @@ export const Registration = () => {
     }
   };
 
-  if (loading) return <div>Loading event details...</div>;
-  if (!event) return <div>{error}</div>;
+  if (loading) return <div style={{ padding: '2rem' }}>Loading event details...</div>;
+  if (!event) return <div style={{ padding: '2rem' }}>{error}</div>;
 
   return (
-    <div className="auth-container" style={{ padding: '2rem 0' }}>
-      <div className="auth-card" style={{ maxWidth: '600px' }}>
-        <h2 className="auth-title">Register for {event.title}</h2>
-        <p className="auth-subtitle">📍 {event.venue} | 🕒 {new Date(event.start_time).toLocaleString()}</p>
-        
-        {error && <div className="auth-error">{error}</div>}
+    <div className="dashboard-content" style={{ maxWidth: '800px', margin: '0 auto' }}>
+      <div className="dashboard-header">
+        <div>
+          <h1>Register for {event.title}</h1>
+          <p>📍 {event.venue} | 🕒 {new Date(event.start_time).toLocaleString()}</p>
+        </div>
+        <button className="secondary-btn" onClick={() => navigate('/dashboard')}>Back</button>
+      </div>
+
+      <div className="panel" style={{ height: 'auto' }}>
+        {error && <div style={{ background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', padding: '1rem', borderRadius: '8px', marginBottom: '1.5rem' }}>{error}</div>}
         
         {ticketQR ? (
-          <div style={{ textAlign: 'center' }}>
-            <h3 style={{ color: '#4ade80' }}>Registration Successful!</h3>
-            <p>Save this Ticket QR for Check-in:</p>
-            <img src={ticketQR} alt="Ticket QR" style={{ border: '4px solid white', borderRadius: '12px', marginTop: '1rem' }} />
-            <br/><br/>
-            <button className="auth-button" onClick={() => navigate('/dashboard')}>Back to Dashboard</button>
+          <div style={{ textAlign: 'center', padding: '2rem' }}>
+            <h3 style={{ color: '#4ade80', marginBottom: '1rem' }}>Registration Successful!</h3>
+            <p style={{ color: 'var(--color-text-muted)' }}>Save this Ticket QR for Check-in:</p>
+            <div style={{ background: 'rgba(255,255,255,0.1)', padding: '1rem', display: 'inline-block', borderRadius: '12px', margin: '1.5rem 0', border: '1px solid var(--color-border)' }}>
+              <img src={ticketQR} alt="Ticket QR" style={{ borderRadius: '8px', width: '200px', height: '200px' }} />
+            </div>
+            <br/>
+            <button className="primary-btn" onClick={() => navigate('/my-tickets')}>View My Tickets</button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="auth-form">
-            <div className="form-group">
-              <label>Your Name (Leader)</label>
-              <input type="text" value={profile?.full_name || ''} disabled />
-            </div>
-            <div className="form-group">
-              <label>Your USN</label>
-              <input type="text" value={profile?.usn || ''} disabled />
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                <label>Your Name (Leader)</label>
+                <input type="text" value={profile?.full_name || ''} disabled 
+                  style={{ padding: '0.75rem', borderRadius: '8px', border: '1px solid var(--color-border)', background: 'rgba(0,0,0,0.4)', color: 'var(--color-text-muted)' }}/>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                <label>Your USN</label>
+                <input type="text" value={profile?.usn || ''} disabled 
+                  style={{ padding: '0.75rem', borderRadius: '8px', border: '1px solid var(--color-border)', background: 'rgba(0,0,0,0.4)', color: 'var(--color-text-muted)' }}/>
+              </div>
             </div>
             
             {event.is_team_event && (
               <>
-                <hr style={{ borderColor: 'rgba(255,255,255,0.1)', margin: '1rem 0' }} />
-                <h3>Team Details</h3>
-                <div className="form-group">
+                <hr style={{ borderColor: 'var(--color-border)', margin: '1rem 0' }} />
+                <h3 style={{ margin: 0 }}>Team Details</h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                   <label>Team Name</label>
-                  <input type="text" value={teamName} onChange={e=>setTeamName(e.target.value)} required />
+                  <input type="text" value={teamName} onChange={e=>setTeamName(e.target.value)} required 
+                    style={{ padding: '0.75rem', borderRadius: '8px', border: '1px solid var(--color-border)', background: 'rgba(0,0,0,0.2)', color: 'white' }}/>
                 </div>
                 
                 {members.map((m, i) => (
-                  <div key={i} style={{ padding: '1rem', background: 'rgba(0,0,0,0.2)', borderRadius: '8px', marginBottom: '1rem' }}>
-                    <h4>Team Member {i + 2}</h4>
-                    <div className="form-group" style={{ marginBottom: '0.5rem' }}>
-                      <input placeholder="Name" value={m.name} onChange={e=>updateMember(i, 'name', e.target.value)} />
-                    </div>
-                    <div className="form-group" style={{ marginBottom: '0.5rem' }}>
-                      <input placeholder="USN" value={m.usn} onChange={e=>updateMember(i, 'usn', e.target.value)} />
-                    </div>
-                    <div className="form-group">
-                      <input placeholder="Phone" value={m.phone} onChange={e=>updateMember(i, 'phone', e.target.value)} />
+                  <div key={i} style={{ padding: '1.5rem', background: 'rgba(255,255,255,0.02)', borderRadius: '12px', border: '1px solid var(--color-border)', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                    <h4 style={{ margin: 0, color: 'var(--color-secondary)' }}>Team Member {i + 2}</h4>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
+                      <input placeholder="Name" value={m.name} onChange={e=>updateMember(i, 'name', e.target.value)} 
+                        style={{ padding: '0.75rem', borderRadius: '8px', border: '1px solid var(--color-border)', background: 'rgba(0,0,0,0.2)', color: 'white' }}/>
+                      <input placeholder="USN" value={m.usn} onChange={e=>updateMember(i, 'usn', e.target.value)} 
+                        style={{ padding: '0.75rem', borderRadius: '8px', border: '1px solid var(--color-border)', background: 'rgba(0,0,0,0.2)', color: 'white' }}/>
+                      <input placeholder="Phone" value={m.phone} onChange={e=>updateMember(i, 'phone', e.target.value)} 
+                        style={{ padding: '0.75rem', borderRadius: '8px', border: '1px solid var(--color-border)', background: 'rgba(0,0,0,0.2)', color: 'white' }}/>
                     </div>
                   </div>
                 ))}
               </>
             )}
             
-            <button type="submit" className="auth-button" disabled={registering}>
-              {registering ? 'Registering...' : 'Confirm Registration'}
-            </button>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid var(--color-border)' }}>
+              <button type="submit" className="btn-primary" disabled={registering}>
+                {registering ? 'Registering...' : 'Confirm Registration'}
+              </button>
+            </div>
           </form>
         )}
       </div>

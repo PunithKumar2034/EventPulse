@@ -10,6 +10,9 @@ import { MyTickets } from './pages/MyTickets';
 import { Scanner } from './pages/Scanner';
 import { Leaderboard } from './pages/Leaderboard';
 import { EventResults } from './pages/EventResults';
+import { Layout } from './components/Layout';
+
+import { CreateEvent } from './pages/CreateEvent';
 
 // A small router component that routes based on role
 const RoleBasedDashboard = () => {
@@ -37,7 +40,7 @@ function App() {
             path="/dashboard" 
             element={
               <ProtectedRoute>
-                <RoleBasedDashboard />
+                <Layout><RoleBasedDashboard /></Layout>
               </ProtectedRoute>
             } 
           />
@@ -45,7 +48,7 @@ function App() {
             path="/events/:id/register" 
             element={
               <ProtectedRoute>
-                <Registration />
+                <Layout><Registration /></Layout>
               </ProtectedRoute>
             } 
           />
@@ -53,20 +56,28 @@ function App() {
             path="/my-tickets" 
             element={
               <ProtectedRoute>
-                <MyTickets />
+                <Layout><MyTickets /></Layout>
               </ProtectedRoute>
             } 
           />
           
           {/* Public / Any Auth */}
-          <Route path="/leaderboard" element={<Leaderboard />} />
+          <Route path="/leaderboard" element={<Layout><Leaderboard /></Layout>} />
           
           {/* Admin Only Routes (to be added in later phases) */}
           <Route 
             path="/admin" 
             element={
               <AdminRoute>
-                <AdminDashboard />
+                <Layout><AdminDashboard /></Layout>
+              </AdminRoute>
+            } 
+          />
+          <Route 
+            path="/admin/events/new" 
+            element={
+              <AdminRoute>
+                <Layout><CreateEvent /></Layout>
               </AdminRoute>
             } 
           />
@@ -74,7 +85,7 @@ function App() {
             path="/admin/scanner" 
             element={
               <AdminRoute>
-                <Scanner />
+                <Layout><Scanner /></Layout>
               </AdminRoute>
             } 
           />
@@ -82,7 +93,7 @@ function App() {
             path="/admin/events/:id/results" 
             element={
               <AdminRoute>
-                <EventResults />
+                <Layout><EventResults /></Layout>
               </AdminRoute>
             } 
           />

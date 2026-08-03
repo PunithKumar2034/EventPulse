@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import './Dashboard.css';
+import { CalendarDays, MapPin, Clock, Users, User } from 'lucide-react';
+import './DashboardViolet.css';
 
 export const UserDashboard = () => {
   const [events, setEvents] = useState([]);
@@ -23,30 +24,51 @@ export const UserDashboard = () => {
   };
 
   return (
-    <div className="dashboard-container">
-      <header className="dashboard-header">
-        <h1>Upcoming Events</h1>
-        <div style={{ display: 'flex', gap: '1rem' }}>
-          <button className="secondary-btn" onClick={() => navigate('/leaderboard')}>Overall Leaderboard</button>
-          <button className="secondary-btn" onClick={() => navigate('/my-tickets')}>My Tickets</button>
+    <div className="dashboard-content">
+      <div className="dashboard-header">
+        <div>
+          <h1>Events</h1>
+          <p>Discover and register for upcoming events.</p>
         </div>
-      </header>
+      </div>
 
-      <div className="events-grid">
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.5rem' }}>
         {events.map(event => (
-          <div key={event.id} className="card event-card">
-            <h3>{event.title}</h3>
-            <p className="description">{event.description}</p>
-            <p className="venue">📍 {event.venue}</p>
-            <p className="time">🕒 {new Date(event.start_time).toLocaleString()}</p>
-            <div className="tags">
-              {event.is_team_event ? <span className="tag team">Team (Up to {event.max_team_size})</span> : <span className="tag solo">Solo</span>}
+          <div key={event.id} className="panel" style={{ height: 'auto', gap: '1rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '0.5rem' }}>
+              <div className="stat-icon">
+                <CalendarDays size={20} />
+              </div>
+              <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600 }}>{event.title}</h3>
             </div>
-            <div className="card-actions">
-              <button className="primary-btn" onClick={() => navigate(`/events/${event.id}/register`)}>
-                Register Now
-              </button>
+            
+            <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem', margin: '0 0 0.5rem 0', lineHeight: 1.5 }}>
+              {event.description}
+            </p>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '1rem' }}>
+              <div className="event-list-meta">
+                <span><MapPin size={14} /> {event.venue}</span>
+              </div>
+              <div className="event-list-meta">
+                <span><Clock size={14} /> {new Date(event.start_time).toLocaleString()}</span>
+              </div>
+              <div className="event-list-meta">
+                {event.is_team_event ? (
+                  <span><Users size={14} /> Team Event (Max: {event.max_team_size})</span>
+                ) : (
+                  <span><User size={14} /> Solo Event</span>
+                )}
+              </div>
             </div>
+
+            <button 
+              className="btn-primary" 
+              style={{ width: '100%', marginTop: 'auto' }}
+              onClick={() => navigate(`/events/${event.id}/register`)}
+            >
+              Register Now
+            </button>
           </div>
         ))}
       </div>
