@@ -50,7 +50,11 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const signIn = (email, password) => supabase.auth.signInWithPassword({ email, password });
+  const signIn = async (email, password) => {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    return data;
+  };
   
   const signUp = async (email, password, userData) => {
     const { data, error } = await supabase.auth.signUp({

@@ -4,6 +4,7 @@ import { ProtectedRoute, AdminRoute } from './components/ProtectedRoute';
 import { Login } from './pages/Login';
 import { Signup } from './pages/Signup';
 import { UserDashboard } from './pages/UserDashboard';
+import { EventsPage } from './pages/EventsPage';
 import { AdminDashboard } from './pages/AdminDashboard';
 import { Registration } from './pages/Registration';
 import { MyTickets } from './pages/MyTickets';
@@ -37,7 +38,15 @@ function App() {
             path="/dashboard" 
             element={
               <ProtectedRoute>
-                <RoleBasedDashboard />
+                <UserDashboard />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/events" 
+            element={
+              <ProtectedRoute>
+                <EventsPage />
               </ProtectedRoute>
             } 
           />
