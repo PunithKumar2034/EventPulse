@@ -13,33 +13,38 @@ router.post('/', verifyUser, requireAdmin, async (req, res) => {
       return res.status(400).json({ error: 'Check-in token is required' });
     }
 
-    // 1. Find registration by token
+    // 1. Find registration by token with full profile and event details
     const { data: registration, error: regError } = await supabase
       .from('registrations')
       .select(`
         *,
-        events ( title )
+        profiles ( full_name, usn, email ),
+        events ( title, venue, start_time )
       `)
       .eq('checkin_token', token)
       .single();
 
     if (regError || !registration) {
-      return res.status(404).json({ error: 'Invalid Ticket QR' });
+      return res.status(404).json({ error: 'Invalid or unrecognized Ticket QR' });
     }
 
     if (registration.checked_in) {
       return res.status(400).json({ 
-        error: 'Already checked in', 
-        details: { checked_in_at: registration.checked_in_at } 
+        error: 'Ticket Already Checked In', 
+        details: { 
+          checked_in_at: registration.checked_in_at,
+          registration 
+        } 
       });
     }
 
     // 2. Mark as checked in
+    const checkinTime = new Date().toISOString();
     const { data: updatedReg, error: updateError } = await supabase
       .from('registrations')
       .update({ 
         checked_in: true, 
-        checked_in_at: new Date().toISOString() 
+        checked_in_at: checkinTime 
       })
       .eq('id', registration.id)
       .select()
@@ -49,8 +54,12 @@ router.post('/', verifyUser, requireAdmin, async (req, res) => {
 
     res.json({ 
       success: true, 
-      message: `Successfully checked in for ${registration.events.title}`,
-      registration: updatedReg
+      message: `Verified & Checked In Successfully!`,
+      registration: {
+        ...registration,
+        checked_in: true,
+        checked_in_at: checkinTime
+      }
     });
 
   } catch (error) {

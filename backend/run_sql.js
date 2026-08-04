@@ -2,17 +2,17 @@ const { Client } = require('pg');
 const fs = require('fs');
 const path = require('path');
 
-const connectionString = 'postgresql://postgres:xybA6dq00mAzJpJ6@db.eggrcgpginpzarkxqehj.supabase.co:5432/postgres';
+const connectionString = 'postgresql://postgres.pmgszabvajrqnbleveal:Shreyas%402006@aws-1-ap-south-1.pooler.supabase.com:6543/postgres';
 
 async function run() {
   const client = new Client({
     connectionString,
-    ssl: { rejectUnauthorized: false } // Required for Supabase connections
+    ssl: { rejectUnauthorized: false }
   });
 
   try {
     await client.connect();
-    console.log('✅ Connected to Postgres database');
+    console.log('✅ Connected to Supabase Postgres database via pooler');
 
     const schemaPath = path.join(__dirname, '..', 'supabase_schema.sql');
     const seedPath = path.join(__dirname, '..', 'seed_data.sql');
