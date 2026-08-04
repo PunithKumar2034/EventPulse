@@ -13,6 +13,7 @@ import { EventResults } from './pages/EventResults';
 import { Layout } from './components/Layout';
 
 import { CreateEvent } from './pages/CreateEvent';
+import { VerifyTicket } from './pages/VerifyTicket';
 
 // A small router component that routes based on role
 const RoleBasedDashboard = () => {
@@ -63,6 +64,7 @@ function App() {
           
           {/* Public / Any Auth */}
           <Route path="/leaderboard" element={<Layout><Leaderboard /></Layout>} />
+          <Route path="/verify-ticket" element={<Layout><VerifyTicket /></Layout>} />
           
           {/* Admin Only Routes (to be added in later phases) */}
           <Route 

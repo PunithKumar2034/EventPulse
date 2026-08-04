@@ -17,6 +17,7 @@ import {
   Tooltip, 
   ResponsiveContainer 
 } from 'recharts';
+import { getApiBaseUrl } from '../config';
 import './DashboardViolet.css';
 
 export const AdminDashboard = () => {
@@ -30,7 +31,7 @@ export const AdminDashboard = () => {
 
   const fetchEvents = async () => {
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/events`);
+      const response = await fetch(`${getApiBaseUrl()}/api/events`);
       if (response.ok) {
         const data = await response.json();
         setEvents(data);
@@ -43,7 +44,7 @@ export const AdminDashboard = () => {
   const fetchStats = async () => {
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/stats`, {
+      const response = await fetch(`${getApiBaseUrl()}/api/stats`, {
         headers: { 'Authorization': `Bearer ${session.access_token}` }
       });
       if (response.ok) {

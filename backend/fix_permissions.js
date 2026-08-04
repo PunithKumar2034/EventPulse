@@ -1,8 +1,8 @@
 const { Client } = require('pg');
 
-const connectionString = 'postgresql://postgres:xybA6dq00mAzJpJ6@db.eggrcgpginpzarkxqehj.supabase.co:5432/postgres';
+const connectionString = 'postgresql://postgres.pmgszabvajrqnbleveal:Shreyas%402006@aws-1-ap-south-1.pooler.supabase.com:6543/postgres';
 
-async function fixPermissions() {
+async function fix() {
   const client = new Client({
     connectionString,
     ssl: { rejectUnauthorized: false }
@@ -10,24 +10,28 @@ async function fixPermissions() {
 
   try {
     await client.connect();
-    console.log('✅ Connected to Postgres database');
+    console.log('Connected to Postgres...');
 
-    const grantSql = `
-      GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
-      GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
-      GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role;
-      GRANT ALL ON ALL ROUTINES IN SCHEMA public TO anon, authenticated, service_role;
+    const sql = `
+      GRANT USAGE ON SCHEMA public TO anon, authenticated;
+      GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated;
+      GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
+
+      ALTER TABLE profiles DISABLE ROW LEVEL SECURITY;
+      ALTER TABLE events DISABLE ROW LEVEL SECURITY;
+      ALTER TABLE registrations DISABLE ROW LEVEL SECURITY;
+      ALTER TABLE team_members DISABLE ROW LEVEL SECURITY;
+      ALTER TABLE results DISABLE ROW LEVEL SECURITY;
+      ALTER TABLE notifications DISABLE ROW LEVEL SECURITY;
     `;
 
-    console.log('⏳ Executing grants...');
-    await client.query(grantSql);
-    console.log('✅ Permissions granted successfully');
-
+    await client.query(sql);
+    console.log('✅ Permissions granted and RLS disabled for API access');
   } catch (err) {
-    console.error('❌ Error executing SQL:', err.message);
+    console.error('❌ Error:', err.message);
   } finally {
     await client.end();
   }
 }
 
-fixPermissions();
+fix();

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useNavigate } from 'react-router-dom';
+import { getApiBaseUrl } from '../config';
 import './DashboardViolet.css';
 
 export const CreateEvent = () => {
@@ -13,6 +14,8 @@ export const CreateEvent = () => {
   const [endTime, setEndTime] = useState('');
   const [isTeamEvent, setIsTeamEvent] = useState(false);
   const [maxTeamSize, setMaxTeamSize] = useState(1);
+  const [isPaid, setIsPaid] = useState(false);
+  const [registrationFee, setRegistrationFee] = useState('');
   const [loading, setLoading] = useState(false);
   const [generatedQR, setGeneratedQR] = useState(null);
 
@@ -21,7 +24,7 @@ export const CreateEvent = () => {
     setLoading(true);
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/events`, {
+      const response = await fetch(`${getApiBaseUrl()}/api/events`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -31,6 +34,7 @@ export const CreateEvent = () => {
           title, description, venue, event_type: eventType,
           start_time: startTime, end_time: endTime,
           is_team_event: isTeamEvent, max_team_size: maxTeamSize,
+          is_paid: isPaid, registration_fee: isPaid ? parseFloat(registrationFee) || 0 : 0,
           points_map: { "1": 100, "2": 70, "3": 50, "participation": 10 }
         })
       });
@@ -104,7 +108,7 @@ export const CreateEvent = () => {
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: '2rem', alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: '2rem', alignItems: 'center', flexWrap: 'wrap' }}>
               <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
                 <input type="checkbox" checked={isTeamEvent} onChange={e=>setIsTeamEvent(e.target.checked)} style={{ width: '18px', height: '18px' }}/>
                 Team Event
@@ -114,6 +118,18 @@ export const CreateEvent = () => {
                   <label>Max Team Size:</label>
                   <input type="number" min="1" value={maxTeamSize} onChange={e=>setMaxTeamSize(e.target.value)} 
                     style={{ padding: '0.5rem', borderRadius: '8px', border: '1px solid var(--color-border)', background: 'rgba(0,0,0,0.2)', color: 'white', width: '80px' }}/>
+                </div>
+              )}
+
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
+                <input type="checkbox" checked={isPaid} onChange={e=>setIsPaid(e.target.checked)} style={{ width: '18px', height: '18px' }}/>
+                Paid Event (Requires Fee)
+              </label>
+              {isPaid && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <label>Registration Fee (₹):</label>
+                  <input type="number" min="1" step="any" placeholder="Amount (e.g. 200)" value={registrationFee} onChange={e=>setRegistrationFee(e.target.value)} required={isPaid}
+                    style={{ padding: '0.5rem', borderRadius: '8px', border: '1px solid var(--color-border)', background: 'rgba(0,0,0,0.2)', color: 'white', width: '160px' }}/>
                 </div>
               )}
             </div>

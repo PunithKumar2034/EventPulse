@@ -39,9 +39,27 @@ export const AuthProvider = ({ children }) => {
         .from('profiles')
         .select('*')
         .eq('id', userId)
-        .single();
+        .maybeSingle();
         
       if (error) throw error;
+      
+      if (!data) {
+        // Auto-heal missing profile for authenticated user
+        const { data: { user: currentUser } } = await supabase.auth.getUser();
+        if (currentUser) {
+          const defaultProfile = {
+            id: userId,
+            email: currentUser.email,
+            full_name: currentUser.user_metadata?.full_name || currentUser.email?.split('@')[0] || 'User',
+            usn: currentUser.user_metadata?.usn || `USN_${userId.substring(0, 8)}`,
+            role: 'user'
+          };
+          await supabase.from('profiles').upsert(defaultProfile, { onConflict: 'id' });
+          setProfile(defaultProfile);
+          return;
+        }
+      }
+
       setProfile(data);
     } catch (error) {
       console.error('Error fetching profile:', error.message);
